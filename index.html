@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priority Access | For My Little Duck</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff4d6d; --bg: #0a0a0a; }
+        
+        body, html { 
+            margin: 0; padding: 0; height: 100vh; width: 100vw;
+            background: var(--bg); font-family: 'Poppins', sans-serif; 
+            overflow: hidden; color: white;
+        }
+
+        .full-page {
+            position: absolute; width: 100vw; height: 100vh;
+            display: flex; flex-direction: row; align-items: center; 
+            justify-content: space-around; padding: 0 8%; box-sizing: border-box;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .visual-side { flex: 1; display: flex; justify-content: center; align-items: center; }
+        .info-side { flex: 1.5; padding-left: 60px; }
+
+        /* SCAN SCREEN */
+        #scan-screen { z-index: 100; }
+        .scanner-visual {
+            width: 42vh; height: 42vh; border: 2px solid var(--primary);
+            border-radius: 50% 20% 50% 20%; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 77, 109, 0.05); box-shadow: 0 0 30px rgba(255, 77, 109, 0.2);
+        }
+        .scan-line {
+            position: absolute; width: 100%; height: 5px; background: var(--primary);
+            box-shadow: 0 0 25px var(--primary); animation: scanning 2.5s infinite ease-in-out;
+        }
+        @keyframes scanning { 0%, 100% { top: 0%; } 50% { top: 100%; } }
+
+        /* MAIN CONTENT */
+        #main-content { 
+            display: none; opacity: 0; 
+            background: radial-gradient(circle at center, #23080e 0%, #0a0a0a 100%);
+        }
+        .photo-frame {
+            width: 48vh; height: 48vh; border-radius: 40px; border: 6px solid #fff; 
+            overflow: hidden; box-shadow: 0 0 60px rgba(255, 77, 109, 0.4);
+            animation: float 5s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* TEXT CONTENT */
+        h1 { font-size: 2.8rem; margin: 0; margin-top: 30px; color: #fff; font-weight: 700; }
+
+        .appreciation-para { 
+            font-size: 1.25rem; 
+            color: #ffc2d1; 
+            margin: 20px 0; 
+            line-height: 1.8; 
+            font-weight: 300;
+            text-align: justify;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .question { 
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem; 
+            color: var(--primary); 
+            margin-bottom: 40px;
+        }
+
+        /* BUTTONS */
+        .btn-container { display: flex; gap: 25px; position: relative; height: 80px; }
+        .action-btn { 
+            padding: 12px 45px; border-radius: 60px; border: none; 
+            font-weight: 600; cursor: pointer; font-size: 1.2rem; transition: 0.4s; 
+        }
+        
+        #openBtn { background: var(--primary); color: white; box-shadow: 0 0 20px var(--primary); }
+        #yesBtn { background: #fff; color: var(--primary); transform: scale(1.1); box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2); }
+        #noBtn { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.3); position: absolute; left: 280px; }
+
+        #progress-container { display: none; width: 100%; margin-top: 40px; }
+        #progress-bar-bg { background: rgba(255,255,255,0.1); height: 10px; border-radius: 20px; }
+        #progress-bar { width: 0%; height: 100%; background: var(--primary); border-radius: 20px; transition: width 4s linear; }
+
+        .bg-heart { position: absolute; color: rgba(255, 77, 109, 0.3); animation: floatUp 8s linear infinite; bottom: -50px; z-index: -1; }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+        @media (max-width: 900px) {
+            .full-page { flex-direction: column; text-align: center; padding: 40px 20px; overflow-y: auto; }
+            .info-side { padding-left: 0; margin-top: 30px; }
+            h1 { font-size: 2.2rem; }
+            .appreciation-para { font-size: 1rem; text-align: center; }
+            .question { font-size: 2.8rem; }
+            #noBtn { left: 50%; transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="https://files.catbox.moe/bc4ca0.m4a" type="audio/mpeg">
+</audio>
+
+<div id="scan-screen" class="full-page">
+    <div class="visual-side">
+        <div class="scanner-visual">
+            <div class="scan-line"></div>
+            <span style="letter-spacing: 5px; font-weight: bold;">IDENTITY SCAN</span>
+        </div>
+    </div>
+    <div class="info-side">
+        <h1 style="color: var(--primary);">Restricted Data</h1>
+        <p>Scanning for: <b>My Little Duck, Ephi, my life, my everything,my lv...</b></p>
+        <div class="btn-container">
+            <button class="action-btn" id="openBtn" onclick="startExperience()">Confirm Identity</button>
+        </div>
+    </div>
+</div>
+
+<div id="main-content" class="full-page">
+    <div class="visual-side">
+        <div class="photo-frame">
+            <img src="https://i.ibb.co/tTFKg3Zm/photo-6030881026101414679-y.jpg" alt="You">
+        </div>
+    </div>
+    <div class="info-side">
+        <h1>Hi My Little Cutie,<br>Ephi</h1>
+        
+        <p class="appreciation-para">
+            just wanted to take a moment to tell you how much I truly appreciate having you in my life. 
+            Being with you has been the most beautiful part of my journey, and every day by your side 
+            feels like a gift. I still find myself thinking that i had my first date with the Top beauty girl in this world
+            and it reminds me why I’m so lucky. Thank you for your kindness, your laughter, and for being 
+            my peace. I cherish every little memory we've built, and I can't wait to marry you and build a thousand more.
+        </p>
+
+        <div class="question">Will you be my Valentine?</div>
+        
+        <div class="btn-container" id="controls">
+            <button class="action-btn" id="yesBtn" onclick="handleYes()">YES, I'D LOVE TO!</button>
+            <button class="action-btn" id="noBtn" onmouseover="moveNo()">No</button>
+        </div>
+
+        <div id="progress-container">
+            <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+            <p id="loading-msg" style="margin-top: 15px; font-style: italic; color: var(--primary); font-size: 1rem;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function startExperience() {
+        document.getElementById('bgMusic').play().catch(() => {});
+        const scan = document.getElementById('scan-screen');
+        const main = document.getElementById('main-content');
+        
+        scan.style.opacity = "0";
+        scan.style.transform = "scale(0.9)";
+        
+        setTimeout(() => {
+            scan.style.display = 'none';
+            main.style.display = 'flex';
+            setTimeout(() => { 
+                main.style.opacity = '1'; 
+                setInterval(createHeart, 300);
+            }, 100);
+        }, 1100);
+    }
+
+    function createHeart() {
+        const h = document.createElement('div');
+        h.classList.add('bg-heart');
+        h.innerHTML = '❤️';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.fontSize = Math.random() * 20 + 20 + 'px';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 8000);
+    }
+
+    function moveNo() {
+        const btn = document.getElementById('noBtn');
+        const x = Math.random() * (window.innerWidth - 180);
+        const y = Math.random() * (window.innerHeight - 60);
+        btn.style.position = 'fixed';
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+    }
+
+    function handleYes() {
+        document.getElementById('controls').style.display = 'none';
+        document.getElementById('progress-container').style.display = 'block';
+        
+        const msgs = ["Sending my love...", "Locking in the date...", "Best Valentine ever...", "See you in our chat!"];
+        let i = 0;
+        const itv = setInterval(() => {
+            if(i < msgs.length) { document.getElementById('loading-msg').innerText = msgs[i]; i++; }
+            else clearInterval(itv);
+        }, 1000);
+
+        setTimeout(() => document.getElementById('progress-bar').style.width = '100%', 100);
+        confetti({ particleCount: 350, spread: 100, origin: { y: 0.6 } });
+
+        const ig = "kailous17";
+        setTimeout(() => { window.location.href = `https://ig.me/m/${ig}`; }, 5000);
+    }
+</script>
+</body>
+</html>
